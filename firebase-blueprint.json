@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated farmer or super administrator profile stored at /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name from Google Sign-In.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile photo URL from Google Sign-In.",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "description": "Access role assigned safely ('farmer' for standard users, 'admin' only for designated super admin).",
+          "enum": ["farmer", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "WaterInteraction": {
+      "title": "WaterInteraction",
+      "description": "A single farmer question and Gemini Water Assistant response persisted under /users/{userId}/interactions/{interactionId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching parent /users/{userId}.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email of the user who created the interaction.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "userName": {
+          "type": "string",
+          "description": "Display name of the user.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "prompt": {
+          "type": "string",
+          "description": "User's question submitted to the Water Assistant.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "response": {
+          "type": "string",
+          "description": "Gemini assistant's farmer-friendly response.",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "summary": {
+          "type": "string",
+          "description": "Concise one-sentence summary of the interaction.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "tankLevel": {
+          "type": "number",
+          "description": "Tank water level percentage (0-100) at interaction time."
+        },
+        "soilMoisture": {
+          "type": "number",
+          "description": "Soil moisture percentage (0-100) at interaction time."
+        },
+        "pumpStatus": {
+          "type": "string",
+          "description": "Water pump state at interaction time.",
+          "enum": ["ON", "OFF"]
+        },
+        "mode": {
+          "type": "string",
+          "description": "Device control mode at interaction time.",
+          "enum": ["Automatic", "Manual"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the interaction."
+        }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "userName",
+        "prompt",
+        "response",
+        "summary",
+        "tankLevel",
+        "soilMoisture",
+        "pumpStatus",
+        "mode",
+        "createdAt"
+      ]
+    },
+    "FarmGuideline": {
+      "title": "FarmGuideline",
+      "description": "Admin-uploaded farm water guideline used as context for the Gemini Water Assistant.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Short guideline title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Guideline topic category.",
+          "enum": ["Soil Moisture", "Irrigation Tips", "Tank Safety", "Crop Guide"]
+        },
+        "content": {
+          "type": "string",
+          "description": "Plain-language guideline details.",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Super admin UID who authored the guideline.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Super admin email.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when guideline was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when guideline was last updated."
+        }
+      },
+      "required": ["title", "category", "content", "authorId", "authorEmail", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores farmer and super admin profiles, isolated to the owner and super admin."
+    },
+    "/users/{userId}/interactions/{interactionId}": {
+      "schema": { "$ref": "#/entities/WaterInteraction" },
+      "description": "Stores private Water Assistant prompts, replies, summaries, and sensor snapshots per user."
+    },
+    "/guidelines/{guidelineId}": {
+      "schema": { "$ref": "#/entities/FarmGuideline" },
+      "description": "Stores farm water guidelines managed by the super admin and read by authenticated users for AI context."
+    }
+  }
+}

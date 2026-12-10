@@ -1,0 +1,77 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "device": {
+      "readings": {
+        ".read": "auth != null && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email == 'johnvincenttelmosa@gmail.com' && auth.token.email_verified == true",
+        ".validate": "newData.hasChildren(['tankLevel', 'soilMoisture', 'pumpStatus', 'mode', 'timestamp'])",
+        "tankLevel": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "soilMoisture": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "pumpStatus": {
+          ".validate": "newData.isString() && (newData.val() == 'ON' || newData.val() == 'OFF')"
+        },
+        "mode": {
+          ".validate": "newData.isString() && (newData.val() == 'Automatic' || newData.val() == 'Manual')"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "control": {
+        ".read": "auth != null && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email_verified == true",
+        ".validate": "newData.hasChildren(['mode', 'pumpCommand'])",
+        "mode": {
+          ".validate": "newData.isString() && (newData.val() == 'Automatic' || newData.val() == 'Manual')"
+        },
+        "pumpCommand": {
+          ".validate": "newData.isString() && (newData.val() == 'ON' || newData.val() == 'OFF')"
+        },
+        "updatedBy": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "history": {
+        ".read": "auth != null && auth.token.email_verified == true",
+        ".indexOn": ["timestamp"],
+        "$entryId": {
+          ".write": "auth != null && auth.token.email == 'johnvincenttelmosa@gmail.com' && auth.token.email_verified == true",
+          ".validate": "newData.hasChildren(['tankLevel', 'soilMoisture', 'pumpStatus', 'mode', 'timestamp'])",
+          "tankLevel": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "soilMoisture": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "pumpStatus": {
+            ".validate": "newData.isString() && (newData.val() == 'ON' || newData.val() == 'OFF')"
+          },
+          "mode": {
+            ".validate": "newData.isString() && (newData.val() == 'Automatic' || newData.val() == 'Manual')"
+          },
+          "timestamp": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SmartAgri Water",
+  "description": "ESP32-based smart water storage monitoring and automated irrigation dashboard for small-scale farms with Firebase and Gemini Water Assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
